@@ -43,7 +43,7 @@ public class Deconvolution_Plugin implements PlugIn {
 
     /** Holder for dialog results; null if the user cancels. */
     private static class Parameters {
-        double exWavelength;
+        double emWavelength;
         double numericalAperture;
         double pixelSize;
         int iterations;
@@ -68,13 +68,13 @@ public class Deconvolution_Plugin implements PlugIn {
         IJ.showStatus("Generating PSF...");
         double[][] psf = PSFGenerator.generate(
                 parameters.pixelSize,
-                parameters.exWavelength,
+                parameters.emWavelength,
                 parameters.numericalAperture,
                 Z_DEFOCUS,
                 R_CUTOFF);
 
         if (parameters.showPsf) {
-            displayPSF(psf, parameters.exWavelength,
+            displayPSF(psf, parameters.emWavelength,
                     parameters.numericalAperture, parameters.pixelSize);
         }
 
@@ -135,7 +135,7 @@ public class Deconvolution_Plugin implements PlugIn {
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
         root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JTextField exWavelengthField = new JTextField("0.561", 8);
+        JTextField emWavelengthField = new JTextField("0.600", 8);
         JTextField numericalApertureField = new JTextField("1.49", 8);
         JTextField pixelSizeField = new JTextField("0.0433", 8);
         JTextField iterationsField = new JTextField("10", 8);
@@ -150,8 +150,8 @@ public class Deconvolution_Plugin implements PlugIn {
 
         // recA: Optical parameters
         JPanel opticalPanel = createGroupPanel("Optical parameters");
-        addLabeledFieldRow(opticalPanel, 0, "Excitation wavelength (µm)",
-                exWavelengthField, "exWavelength", dialog);
+        addLabeledFieldRow(opticalPanel, 0, "Emission wavelength (µm)",
+                emWavelengthField, "emWavelength", dialog);
         addLabeledFieldRow(opticalPanel, 1, "Numerical aperture (NA)",
                 numericalApertureField, "numericalAperture", dialog);
         addLabeledFieldRow(opticalPanel, 2, "Pixel size (µm)",
@@ -192,7 +192,7 @@ public class Deconvolution_Plugin implements PlugIn {
 
         okButton.addActionListener(e -> {
             Parameters p = new Parameters();
-            p.exWavelength = parseDouble(exWavelengthField, 0.561);
+            p.emWavelength = parseDouble(emWavelengthField, 600);
             p.numericalAperture = parseDouble(numericalApertureField, 1.49);
             p.pixelSize = parseDouble(pixelSizeField, 0.0433);
             p.iterations = Math.max(1, (int) Math.round(
@@ -362,7 +362,7 @@ public class Deconvolution_Plugin implements PlugIn {
         return new ImagePlus(newTitle, resultStack);
     }
 
-    private void displayPSF(double[][] psf, double exWavelength,
+    private void displayPSF(double[][] psf, double emWavelength,
                             double numericalAperture, double pixelSize) {
         int h = psf.length;
         int w = psf[0].length;
@@ -386,7 +386,7 @@ public class Deconvolution_Plugin implements PlugIn {
         sp.setPixels(pixels);
 
         String title = String.format("PSF_NA_%.2f_lambda_%.3fum_pixel_%.4fum.tif",
-                numericalAperture, exWavelength, pixelSize);
+                numericalAperture, emWavelength, pixelSize);
         new ImagePlus(title, sp).show();
     }
 

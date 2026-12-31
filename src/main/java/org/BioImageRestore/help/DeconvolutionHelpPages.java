@@ -5,7 +5,7 @@ package org.BioImageRestore.help;
  *
  * <p>The help pages cover:
  * <ul>
- *   <li>Optical parameters (excitation wavelength, NA, pixel size, iterations)</li>
+ *   <li>Optical parameters (emission wavelength, NA, pixel size, iterations)</li>
  *   <li>PSF theory (scalar Debye approximation)</li>
  *   <li>Choice of deconvolution algorithm (Richardson‑Lucy vs. Accelerated Landweber)</li>
  *   <li>Optional output of the theoretical PSF image</li>
@@ -33,8 +33,8 @@ public class DeconvolutionHelpPages implements HelpPages {
     @Override
     public String getPage(String topic) {
         switch (topic) {
-            case "exWavelength":
-                return page("Excitation wavelength", bodyExWavelength());
+            case "emWavelength":
+                return page("Emission wavelength", bodyEmWavelength());
             case "numericalAperture":
                 return page("Numerical aperture (NA)", bodyNumericalAperture());
             case "pixelSize":
@@ -89,19 +89,52 @@ public class DeconvolutionHelpPages implements HelpPages {
 
     // ---------- recA: Optical parameter pages ----------
 
-    private String bodyExWavelength() {
-        return "<p>The <b>excitation wavelength</b> is the wavelength of the light used "
-                + "to excite the sample, expressed in micrometers (&micro;m).</p>"
-                + "<p>Typical values for fluorescence microscopy are:</p>"
+    private String bodyEmWavelength() {
+        return "<p>The <b>emission wavelength</b> is the wavelength of the fluorescence "
+                + "light that reaches the detector after the fluorophore has been excited. "
+                + "It is expressed in micrometers (&micro;m).</p>"
+                + "<p><b>Why emission and not excitation?</b> In widefield fluorescence "
+                + "microscopy (EPI, TIRF, HILO) the laser or LED only excites the "
+                + "fluorophores. The light that actually passes the objective aperture, "
+                + "diffracts, and forms the point spread function (PSF) is the fluorescence "
+                + "emission light. Excitation light is blocked by the dichroic mirror and "
+                + "the emission filter. Therefore the wavelength used for widefield "
+                + "deconvolution must be the <b>emission</b> wavelength "
+                + "&lambda;<sub>em</sub>, not the laser excitation wavelength "
+                + "&lambda;<sub>ex</sub>.</p>"
+                + "<p><b>What value should I enter?</b> Fluorescence emission is a broad "
+                + "spectrum, not a single line. The exact effective PSF is a weighted "
+                + "average over the emission spectrum transmitted by the emission filter. "
+                + "For this single-wavelength PSF generator, enter a representative "
+                + "<b>emission wavelength</b>:</p>"
                 + "<ul>"
-                + "<li>488 nm = 0.488 &micro;m (blue/green excitation)</li>"
-                + "<li>561 nm = 0.561 &micro;m (yellow excitation)</li>"
-                + "<li>647 nm = 0.647 &micro;m (red excitation)</li>"
+                + "<li>the <b>emission peak</b> of your dye (from its datasheet or FPbase), "
+                + "or</li>"
+                + "<li>the <b>intensity-weighted centroid</b> of "
+                + "Em(&lambda;)&middot;T<sub>filter</sub>(&lambda;)&middot;Q<sub>C</sub>(&lambda;), "
+                + "or</li>"
+                + "<li>for a narrow emission filter, the <b>central wavelength of the "
+                + "emission filter</b>.</li>"
                 + "</ul>"
-                + "<p>This parameter is not a tunable knob; it must be taken from your "
-                + "experimental setup (laser or LED). It is used to calculate the "
-                + "theoretical point spread function (PSF), because diffraction "
-                + "depends on wavelength.</p>"
+                + "<p>Typical emission wavelengths for common fluorescence channels:</p>"
+                + "<ul>"
+                + "<li>DAPI (405 nm excitation) &rarr; emission &asymp; 460 nm "
+                + "= 0.460 &micro;m</li>"
+                + "<li>GFP (488 nm excitation) &rarr; emission &asymp; 510 nm "
+                + "= 0.510 &micro;m</li>"
+                + "<li>mCherry / RFP (561 nm excitation) &rarr; emission &asymp; "
+                + "580&ndash;610 nm = 0.580&ndash;0.610 &micro;m</li>"
+                + "<li>Cy5 (647 nm excitation) &rarr; emission &asymp; 670 nm "
+                + "= 0.670 &micro;m</li>"
+                + "</ul>"
+                + "<p>The default value of 0.600 &micro;m is only an example emission "
+                + "wavelength (yellow-orange channel); always replace it with the value "
+                + "appropriate for your fluorophore and emission filter.</p>"
+                + "<p><b>Caution:</b> do not simply enter the laser line (e.g. 0.488 or "
+                + "0.561 &micro;m) unless the dye's detected emission really peaks at that "
+                + "wavelength. The PSF width scales linearly with &lambda;<sub>em</sub> "
+                + "(FWHM &asymp; 0.51 &lambda;<sub>em</sub> / NA), so a wrong wavelength "
+                + "biases the deconvolution toward under- or over-sharpening.</p>"
                 + seeAlso("numericalAperture|Numerical aperture",
                 "pixelSize|Pixel size",
                 "iterations|Iterations",
@@ -116,7 +149,7 @@ public class DeconvolutionHelpPages implements HelpPages {
                 + "(oil‑immersion TIRF objectives).</p>"
                 + "<p>The NA is normally printed on the side of the objective. "
                 + "This value is needed to compute the theoretical PSF for deconvolution.</p>"
-                + seeAlso("exWavelength|Excitation wavelength",
+                + seeAlso("emWavelength|Emission wavelength",
                 "pixelSize|Pixel size",
                 "iterations|Iterations",
                 "psfTheory|PSF theory");
@@ -131,7 +164,7 @@ public class DeconvolutionHelpPages implements HelpPages {
                 + "<p>For example, a 6.5 &micro;m camera pixel with 150&times; total "
                 + "magnification gives 6.5 / 150 &asymp; 0.0433 &micro;m per pixel.</p>"
                 + "<p>This value allows the PSF to be correctly sampled onto the image grid.</p>"
-                + seeAlso("exWavelength|Excitation wavelength",
+                + seeAlso("emWavelength|Emission wavelength",
                 "numericalAperture|Numerical aperture",
                 "iterations|Iterations",
                 "psfTheory|PSF theory");
@@ -152,7 +185,7 @@ public class DeconvolutionHelpPages implements HelpPages {
                 + "<p>The iteration number does <b>not</b> affect the PSF itself; it "
                 + "only determines how many times the deconvolution algorithm uses the "
                 + "PSF to refine the estimate.</p>"
-                + seeAlso("exWavelength|Excitation wavelength",
+                + seeAlso("emWavelength|Emission wavelength",
                 "numericalAperture|Numerical aperture",
                 "pixelSize|Pixel size",
                 "psfTheory|PSF theory");
@@ -165,21 +198,50 @@ public class DeconvolutionHelpPages implements HelpPages {
                 + "plugin is computed with the <b>scalar Debye approximation</b>, a "
                 + "classical model that describes how light from a point source is "
                 + "diffracted and focused by an objective lens.</p>"
+                + "<p><b>Which wavelength is used?</b> In widefield fluorescence "
+                + "microscopy (EPI, TIRF, HILO), the PSF is formed by the <b>emission</b> "
+                + "light after the fluorophore has been excited. The excitation wavelength "
+                + "only determines how many fluorophores enter the excited state; it is "
+                + "blocked by the dichroic mirror and emission filter and does not "
+                + "participate in the imaging diffraction. The wavelength in the formula "
+                + "below is therefore the <b>emission wavelength</b> "
+                + "&lambda;<sub>em</sub>.</p>"
                 + "<p>In this approximation, the amplitude of the light field at a point "
                 + "(r, z) in the image plane (with r the radial distance from the optical "
                 + "axis and z the defocus distance) is given by an integral involving a "
                 + "<b>Bessel function</b>:</p>"
                 + "<div class='formula'>"
                 + "A(r, z) &prop; &int;<sub>0</sub><sup>1</sup> "
-                + "J<sub>0</sub>(2&pi; r NA / &lambda;<sub>ex</sub> &middot; &rho;) "
-                + "&middot; exp(i &middot; 2&pi; z NA&sup2; / &lambda;<sub>ex</sub> &middot; &rho;&sup2;) "
+                + "J<sub>0</sub>(2&pi; r NA / &lambda;<sub>em</sub> &middot; &rho;) "
+                + "&middot; exp(i &middot; 2&pi; z NA&sup2; / &lambda;<sub>em</sub> &middot; &rho;&sup2;) "
                 + "&rho; d&rho;"
                 + "</div>"
                 + "<p>The PSF intensity is then the squared magnitude of this amplitude:</p>"
                 + "<div class='formula'>PSF(r, z) = |A(r, z)|&sup2;</div>"
+                + "<p><b>Broad emission spectrum.</b> A real fluorophore emits over a "
+                + "band of wavelengths, not a single line. Because different emission "
+                + "wavelengths are mutually incoherent, the exact effective PSF is a "
+                + "spectral weighted average:</p>"
+                + "<div class='formula'>"
+                + "h<sub>eff</sub>(r) = [&int; W(&lambda;) h(r; &lambda;) d&lambda;] "
+                + "/ [&int; W(&lambda;) d&lambda;]"
+                + "<br>"
+                + "W(&lambda;) = Em(&lambda;) &middot; T<sub>filter</sub>(&lambda;) "
+                + "&middot; Q<sub>C</sub>(&lambda;)"
+                + "</div>"
+                + "<p>This single-wavelength PSF generator approximates that average by "
+                + "evaluating h(r; &lambda;) at one representative emission wavelength: "
+                + "the emission peak, or the intensity-weighted centroid of the spectrum "
+                + "after the emission filter and camera QE. For a narrow emission filter, "
+                + "the filter's central wavelength is a good approximation. See the "
+                + "<a href='emWavelength'>Emission wavelength</a> page for practical "
+                + "guidance.</p>"
+                + "<p><b>Note:</b> this model is the widefield camera PSF (EPI/TIRF/HILO). "
+                + "In point-scanning confocal, two-photon, or SIM the excitation wavelength "
+                + "may enter the effective PSF differently; those modes are not modeled here.</p>"
                 + "<p><b>Parameters you provide</b></p>"
                 + "<ul>"
-                + "<li><b>&lambda;<sub>ex</sub></b> &ndash; excitation wavelength (&micro;m)</li>"
+                + "<li><b>&lambda;<sub>em</sub></b> &ndash; emission wavelength (&micro;m)</li>"
                 + "<li><b>NA</b> &ndash; numerical aperture of the objective</li>"
                 + "<li><b>pixel size</b> &ndash; &micro;m per pixel, used to convert "
                 + "distances from micrometers to pixels when the continuous PSF is "
@@ -199,7 +261,7 @@ public class DeconvolutionHelpPages implements HelpPages {
                 + "aberrations, refractive index mismatch, or other experimental "
                 + "imperfections. It serves as a reasonable starting point when a "
                 + "measured PSF is not available.</p>"
-                + seeAlso("exWavelength|Excitation wavelength",
+                + seeAlso("emWavelength|Emission wavelength",
                 "numericalAperture|Numerical aperture",
                 "pixelSize|Pixel size")
                 + references("<a href='https://doi.org/10.1017/CBO9781139644181'>"
@@ -213,7 +275,6 @@ public class DeconvolutionHelpPages implements HelpPages {
                         + "Series A. Mathematical and Physical Sciences, 253(1274), "
                         + "358&ndash;379.</a>");
     }
-
 
     // ---------- recB: Algorithm pages ----------
 
@@ -268,7 +329,7 @@ public class DeconvolutionHelpPages implements HelpPages {
                 + "image.</p>"
                 + "<p>The PSF image shows the shape and size of the blur kernel used "
                 + "during deconvolution. This can be useful for verifying that the optical "
-                + "parameters (wavelength, NA, pixel size) are correctly set.</p>"
+                + "parameters (emission wavelength, NA, pixel size) are correctly set.</p>"
                 + "<p>By default this option is <b>unchecked</b> because most users only "
                 + "need the deconvolved result.</p>";
     }
